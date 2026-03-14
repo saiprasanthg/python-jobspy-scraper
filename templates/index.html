@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobSpy — Job Search Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── HARD RESET — defeats any styles.css loaded before this ── */
+    *, *::before, *::after {
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      outline: none !important;
+      font-family: inherit !important;
+      color: inherit !important;
+      background: transparent !important;
+      text-decoration: none !important;
+      list-style: none !important;
+    }
+
+    :root {
+      --bg:      #080810;
+      --surface: #0f0f1a;
+      --card:    #13131f;
+      --raised:  #1a1a28;
+      --b0: rgba(255,255,255,0.05);
+      --b1: rgba(255,255,255,0.10);
+      --b2: rgba(255,255,255,0.18);
+      --accent:  #7c6af7;
+      --accent2: #a78bfa;
+      --accent-dim: rgba(124,106,247,0.12);
+      --green:   #34d399;
+      --green-dim: rgba(52,211,153,0.10);
+      --amber:   #f59e0b;
+      --amber-dim: rgba(245,158,11,0.10);
+      --red:     #f87171;
+      --blue:    #60a5fa;
+      --t1: #eeedf8;
+      --t2: #8d8baa;
+      --t3: #4a4862;
+      --mono: 'DM Mono', monospace;
+      --display: 'Syne', sans-serif;
+      --r:  8px;
+      --rl: 14px;
+    }
+
+    html, body {
+      background: var(--bg) !important;
+      color: var(--t1) !important;
+      font-family: var(--mono) !important;
+      font-size: 13px !important;
+      line-height: 1.6 !important;
+      min-height: 100vh !important;
+      -webkit-font-smoothing: antialiased !important;
+    }
+
+    .js-shell {
+      max-width: 1060px !important;
+      margin: 0 auto !important;
+      padding: 0 28px 100px !important;
+    }
+
+    /* HEADER */
+    .js-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 28px 0 36px !important;
+      border-bottom: 1px solid var(--b0) !important;
+      margin-bottom: 44px !important;
+    }
+    .js-logo { display: flex !important; align-items: center !important; gap: 10px !important; }
+    .js-logo-mark {
+      width: 30px !important; height: 30px !important;
+      background: var(--accent) !important;
+      border-radius: 7px !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+    .js-logo-mark svg { width: 15px !important; height: 15px !important; fill: #fff !important; }
+    .js-logo-name {
+      font-family: var(--display) !important;
+      font-size: 17px !important; font-weight: 800 !important;
+      letter-spacing: -0.02em !important; color: var(--t1) !important;
+    }
+    .js-logo-name span { color: var(--accent2) !important; }
+    .js-version {
+      font-size: 11px !important; color: var(--t3) !important;
+      border: 1px solid var(--b0) !important; border-radius: 20px !important; padding: 3px 11px !important;
+    }
+
+    /* HERO */
+    .js-hero { margin-bottom: 40px !important; }
+    .js-hero h1 {
+      font-family: var(--display) !important;
+      font-size: clamp(30px, 4.5vw, 48px) !important;
+      font-weight: 800 !important; letter-spacing: -0.035em !important;
+      line-height: 1.05 !important; color: var(--t1) !important; margin-bottom: 14px !important;
+    }
+    .js-hero h1 em { font-style: normal !important; color: var(--accent2) !important; }
+    .js-hero-sub {
+      font-size: 13px !important; color: var(--t2) !important;
+      max-width: 460px !important; line-height: 1.7 !important; margin-bottom: 18px !important;
+    }
+    .js-sources { display: flex !important; align-items: center !important; gap: 7px !important; flex-wrap: wrap !important; }
+    .js-sources-lbl { font-size: 10px !important; color: var(--t3) !important; text-transform: uppercase !important; letter-spacing: 0.09em !important; }
+    .js-src-tag {
+      font-size: 11px !important; padding: 2px 9px !important; border-radius: 20px !important;
+      border: 1px solid var(--b0) !important; color: var(--t2) !important; background: var(--card) !important;
+    }
+
+    /* FORM */
+    .js-form {
+      background: var(--surface) !important; border: 1px solid var(--b0) !important;
+      border-radius: var(--rl) !important; padding: 24px !important; margin-bottom: 28px !important;
+    }
+    .js-form-lbl {
+      font-size: 10px !important; text-transform: uppercase !important;
+      letter-spacing: 0.1em !important; color: var(--t3) !important; margin-bottom: 18px !important; display: block !important;
+    }
+    .js-grid {
+      display: grid !important; grid-template-columns: 1fr 1fr !important;
+      gap: 14px !important; margin-bottom: 20px !important;
+    }
+    @media (max-width: 600px) { .js-grid { grid-template-columns: 1fr !important; } }
+    .js-field { display: flex !important; flex-direction: column !important; gap: 5px !important; }
+    .js-field-lbl { font-size: 10px !important; color: var(--t3) !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; }
+    .js-input {
+      background: var(--card) !important; border: 1px solid var(--b0) !important;
+      border-radius: var(--r) !important; color: var(--t1) !important;
+      font-family: var(--mono) !important; font-size: 13px !important;
+      padding: 9px 13px !important; width: 100% !important; transition: border-color 0.15s !important;
+    }
+    .js-input:hover { border-color: var(--b1) !important; }
+    .js-input:focus { border-color: var(--accent) !important; background: var(--accent-dim) !important; }
+    .js-input::placeholder { color: var(--t3) !important; }
+    .js-action { display: flex !important; align-items: center !important; gap: 14px !important; flex-wrap: wrap !important; }
+    .js-btn {
+      background: var(--accent) !important; color: #fff !important;
+      border: none !important; border-radius: var(--r) !important;
+      padding: 10px 22px !important; font-family: var(--mono) !important;
+      font-size: 13px !important; font-weight: 500 !important;
+      cursor: pointer !important; display: flex !important; align-items: center !important;
+      gap: 7px !important; white-space: nowrap !important;
+      transition: background 0.15s, transform 0.1s !important;
+    }
+    .js-btn:hover { background: #6855e8 !important; }
+    .js-btn:active { transform: scale(0.98) !important; }
+    .js-btn:disabled { background: var(--card) !important; color: var(--t3) !important; cursor: not-allowed !important; transform: none !important; }
+    .js-spinner {
+      width: 11px !important; height: 11px !important;
+      border: 1.5px solid rgba(255,255,255,0.25) !important; border-top-color: #fff !important;
+      border-radius: 50% !important; animation: spin 0.65s linear infinite !important; display: none !important;
+    }
+    .loading .js-spinner { display: block !important; }
+    .loading .js-btn-ico { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .js-status { font-size: 12px !important; color: var(--t3) !important; }
+    .js-status.running { color: var(--accent2) !important; }
+    .js-status.done    { color: var(--green) !important; }
+    .js-status.error   { color: var(--red) !important; }
+
+    /* RESULTS CARD */
+    .js-results {
+      background: var(--surface) !important; border: 1px solid var(--b0) !important;
+      border-radius: var(--rl) !important; overflow: hidden !important;
+    }
+    .js-results-hdr {
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      padding: 18px 24px !important; border-bottom: 1px solid var(--b0) !important;
+      flex-wrap: wrap !important; gap: 10px !important;
+    }
+    .js-results-title {
+      font-family: var(--display) !important; font-size: 16px !important;
+      font-weight: 800 !important; color: var(--t1) !important; letter-spacing: -0.02em !important;
+    }
+    .js-results-sub { font-size: 11px !important; color: var(--t3) !important; margin-top: 2px !important; }
+    .js-dl-btn {
+      background: var(--green-dim) !important; color: var(--green) !important;
+      border: 1px solid rgba(52,211,153,0.18) !important; border-radius: var(--r) !important;
+      padding: 6px 13px !important; font-family: var(--mono) !important;
+      font-size: 12px !important; font-weight: 500 !important;
+      display: flex !important; align-items: center !important; gap: 5px !important;
+      cursor: pointer !important; white-space: nowrap !important; transition: background 0.12s !important;
+    }
+    .js-dl-btn:hover { background: rgba(52,211,153,0.16) !important; }
+    .is-hidden { display: none !important; }
+
+    /* SUMMARY STRIP */
+    .js-strip { display: flex !important; border-bottom: 1px solid var(--b0) !important; }
+    .js-pill {
+      flex: 1 !important; padding: 14px 20px !important;
+      border-right: 1px solid var(--b0) !important;
+      display: flex !important; flex-direction: column !important; gap: 3px !important;
+    }
+    .js-pill:last-child { border-right: none !important; }
+    .js-pill-lbl { font-size: 10px !important; text-transform: uppercase !important; letter-spacing: 0.09em !important; color: var(--t3) !important; }
+    .js-pill-val { font-family: var(--display) !important; font-size: 20px !important; font-weight: 800 !important; color: var(--t1) !important; letter-spacing: -0.02em !important; }
+    #js-pill-count { color: var(--accent2) !important; }
+    .js-pill-val-sm { font-family: var(--mono) !important; font-size: 12px !important; font-weight: 400 !important; color: var(--t1) !important; margin-top: 3px !important; }
+
+    /* FILTER NOTE */
+    .js-note {
+      padding: 11px 22px !important; font-size: 12px !important; color: var(--amber) !important;
+      background: var(--amber-dim) !important; border-bottom: 1px solid rgba(245,158,11,0.12) !important; line-height: 1.6 !important;
+    }
+
+    /* EMPTY STATE */
+    .js-empty { padding: 60px 24px !important; text-align: center !important; color: var(--t3) !important; }
+    .js-empty-ring {
+      width: 38px !important; height: 38px !important;
+      border: 1px dashed var(--b1) !important; border-radius: 50% !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      margin: 0 auto 10px !important;
+    }
+    .js-empty-ring svg { width: 16px !important; height: 16px !important; stroke: var(--t3) !important; fill: none !important; stroke-width: 1.5 !important; }
+
+    /* LIST HEADER */
+    .js-list-hdr {
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      padding: 9px 22px !important; border-bottom: 1px solid var(--b0) !important; background: var(--card) !important;
+    }
+    .js-list-hdr span { font-size: 10px !important; text-transform: uppercase !important; letter-spacing: 0.09em !important; color: var(--t3) !important; }
+
+    /* JOB CARDS */
+    .js-job {
+      display: grid !important; grid-template-columns: 1fr auto !important;
+      gap: 4px 20px !important; padding: 16px 22px !important;
+      border-bottom: 1px solid var(--b0) !important;
+      transition: background 0.1s !important; align-items: center !important;
+    }
+    .js-job:last-child { border-bottom: none !important; }
+    .js-job:hover { background: rgba(255,255,255,0.02) !important; }
+    .js-job-left { min-width: 0 !important; }
+    .js-job-top { display: flex !important; align-items: center !important; gap: 9px !important; flex-wrap: wrap !important; margin-bottom: 5px !important; }
+    .js-job-title {
+      font-size: 13px !important; font-weight: 500 !important; color: var(--t1) !important;
+      white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+      max-width: 560px !important; font-family: var(--mono) !important;
+    }
+    .js-job-type {
+      font-size: 10px !important; padding: 2px 8px !important; border-radius: 20px !important;
+      border: 1px solid var(--b1) !important; color: var(--t2) !important;
+      background: var(--raised) !important; white-space: nowrap !important;
+      flex-shrink: 0 !important; text-transform: lowercase !important;
+    }
+    .js-job-meta { display: flex !important; align-items: center !important; gap: 5px !important; flex-wrap: wrap !important; }
+    .js-company { color: var(--accent2) !important; font-size: 12px !important; font-weight: 500 !important; }
+    .js-sep { color: var(--t3) !important; font-size: 11px !important; }
+    .js-location { color: var(--t2) !important; font-size: 12px !important; }
+    .js-salary { color: var(--green) !important; font-size: 12px !important; }
+    .js-job-right { display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 7px !important; flex-shrink: 0 !important; }
+    .js-badge {
+      font-size: 10px !important; padding: 3px 10px !important; border-radius: 20px !important;
+      border: 1px solid var(--b0) !important; background: var(--card) !important;
+      color: var(--t2) !important; text-transform: capitalize !important; white-space: nowrap !important;
+    }
+    .src-indeed        { border-color: rgba(52,211,153,0.25) !important; color: #34d399 !important; }
+    .src-linkedin      { border-color: rgba(96,165,250,0.25) !important; color: #60a5fa !important; }
+    .src-google        { border-color: rgba(245,158,11,0.25) !important; color: #f59e0b !important; }
+    .src-zip_recruiter { border-color: rgba(167,139,250,0.25) !important; color: #a78bfa !important; }
+    .js-date { font-size: 11px !important; color: var(--t3) !important; }
+    .js-view-link {
+      font-size: 11px !important; color: var(--accent) !important;
+      border: 1px solid rgba(124,106,247,0.25) !important; padding: 3px 10px !important;
+      border-radius: 6px !important; transition: background 0.12s !important; white-space: nowrap !important;
+    }
+    .js-view-link:hover { background: var(--accent-dim) !important; }
+
+    /* PAGINATION */
+    .js-pages {
+      display: flex !important; align-items: center !important; justify-content: space-between !important;
+      padding: 13px 20px !important; border-top: 1px solid var(--b0) !important;
+      flex-wrap: wrap !important; gap: 8px !important;
+    }
+    .js-page-info { font-size: 11px !important; color: var(--t3) !important; }
+    .js-page-btns { display: flex !important; gap: 5px !important; }
+    .js-pg {
+      background: var(--card) !important; border: 1px solid var(--b0) !important;
+      color: var(--t2) !important; font-family: var(--mono) !important;
+      font-size: 12px !important; border-radius: 6px !important;
+      padding: 4px 11px !important; cursor: pointer !important;
+      transition: border-color 0.12s, color 0.12s !important;
+    }
+    .js-pg:hover:not(:disabled) { border-color: var(--b2) !important; color: var(--t1) !important; }
+    .js-pg:disabled { opacity: 0.3 !important; cursor: not-allowed !important; }
+    .js-pg.active   { border-color: var(--accent) !important; color: var(--accent2) !important; }
+  </style>
+</head>
+<body>
+<div class="js-shell">
+
+  <header class="js-header">
+    <div class="js-logo">
+      <div class="js-logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2V3zm0 4h8v2H2V7zm0 4h10v2H2v-2z"/></svg>
+      </div>
+      <div class="js-logo-name">Job<span>Spy</span></div>
+    </div>
+    <span class="js-version">python-jobspy · local</span>
+  </header>
+
+  <section class="js-hero">
+    <h1>Find roles.<br/><em>Fast.</em></h1>
+    <p class="js-hero-sub">Scrapes Indeed, LinkedIn, ZipRecruiter &amp; Google Jobs from your machine. Results render inline, export to CSV.</p>
+    <div class="js-sources">
+      <span class="js-sources-lbl">Sources</span>
+      {% for site in defaults.sites.split(', ') %}
+      <span class="js-src-tag">{{ site }}</span>
+      {% endfor %}
+    </div>
+  </section>
+
+  <form id="js-form" class="js-form">
+    <span class="js-form-lbl">Search parameters</span>
+    <div class="js-grid">
+      <div class="js-field">
+        <span class="js-field-lbl">Role / keywords</span>
+        <input id="js-term" class="js-input" type="text" value="{{ defaults.search_term }}" placeholder="software engineer" required />
+      </div>
+      <div class="js-field">
+        <span class="js-field-lbl">Location</span>
+        <input id="js-loc" class="js-input" type="text" value="{{ defaults.location }}" placeholder="City, State, Country" required />
+      </div>
+      <div class="js-field">
+        <span class="js-field-lbl">Results wanted (1–100)</span>
+        <input id="js-rcount" class="js-input" type="number" min="1" max="100" value="{{ defaults.results_wanted }}" required />
+      </div>
+      <div class="js-field">
+        <span class="js-field-lbl">Max age in hours (1–720)</span>
+        <input id="js-hours" class="js-input" type="number" min="1" max="720" value="{{ defaults.hours_old }}" required />
+      </div>
+    </div>
+    <div class="js-action">
+      <button id="js-btn" class="js-btn" type="submit">
+        <div class="js-spinner"></div>
+        <svg class="js-btn-ico" width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M6.5 1a5.5 5.5 0 0 1 4.383 8.823l3.896 3.897-1.06 1.06-3.898-3.895A5.5 5.5 0 1 1 6.5 1zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
+        </svg>
+        Find jobs
+      </button>
+      <span id="js-status" class="js-status">Ready to search.</span>
+    </div>
+  </form>
+
+  <section class="js-results">
+    <div class="js-results-hdr">
+      <div>
+        <div class="js-results-title" id="js-rtitle">No search yet</div>
+        <div class="js-results-sub"  id="js-rsub">Run a search to see results here.</div>
+      </div>
+      <a id="js-dl" class="js-dl-btn is-hidden" href="#" download>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12l-4.5-4.5 1.06-1.06L7 8.88V1h2v7.88l2.44-2.44 1.06 1.06L8 12zM2 14h12v1.5H2V14z"/></svg>
+        Download CSV
+      </a>
+    </div>
+
+    <div id="js-strip" class="js-strip is-hidden">
+      <div class="js-pill">
+        <span class="js-pill-lbl">Jobs found</span>
+        <span class="js-pill-val" id="js-pill-count">0</span>
+      </div>
+      <div class="js-pill">
+        <span class="js-pill-lbl">Generated at</span>
+        <span class="js-pill-val-sm" id="js-pill-gen">—</span>
+      </div>
+      <div class="js-pill">
+        <span class="js-pill-lbl">Sources</span>
+        <span class="js-pill-val-sm" id="js-pill-sites">—</span>
+      </div>
+    </div>
+
+    <div id="js-note" class="js-note is-hidden"></div>
+
+    <div id="js-empty" class="js-empty">
+      <div class="js-empty-ring">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+      <p>Run a search to render job listings here.</p>
+    </div>
+
+    <div id="js-list-wrap" class="is-hidden">
+      <div class="js-list-hdr">
+        <span>Job listings</span>
+        <span id="js-range"></span>
+      </div>
+      <div id="js-list"></div>
+    </div>
+
+    <div id="js-pages" class="js-pages is-hidden">
+      <span class="js-page-info" id="js-pinfo"></span>
+      <div class="js-page-btns" id="js-pbtns"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  let jobs = [], page = 0;
+  const PER = 20;
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function srcCls(s) {
+    s = String(s||'').toLowerCase();
+    if (s.includes('indeed'))   return 'src-indeed';
+    if (s.includes('linkedin')) return 'src-linkedin';
+    if (s.includes('google'))   return 'src-google';
+    if (s.includes('zip'))      return 'src-zip_recruiter';
+    return '';
+  }
+  function fmtSalary(job) {
+    const mn = job.min_amount, mx = job.max_amount, cur = job.currency || '';
+    if (!mn && !mx) return null;
+    const sym = cur==='USD'?'$':cur==='INR'?'₹':cur==='EUR'?'€':cur?cur+' ':'';
+    if (mn && mx) return `${sym}${Number(mn).toLocaleString()} – ${sym}${Number(mx).toLocaleString()}`;
+    if (mn) return `${sym}${Number(mn).toLocaleString()}+`;
+    return `Up to ${sym}${Number(mx).toLocaleString()}`;
+  }
+  function card(job) {
+    const sal  = fmtSalary(job);
+    const url  = job.job_url || job.job_url_direct || '';
+    const date = job.date_posted ? String(job.date_posted).slice(0,10) : '';
+    return `<div class="js-job">
+      <div class="js-job-left">
+        <div class="js-job-top">
+          <span class="js-job-title" title="${esc(job.title)}">${esc(job.title||'Untitled')}</span>
+          ${job.job_type?`<span class="js-job-type">${esc(job.job_type)}</span>`:''}
+        </div>
+        <div class="js-job-meta">
+          ${job.company?`<span class="js-company">${esc(job.company)}</span>`:''}
+          ${job.company&&job.location?`<span class="js-sep">·</span>`:''}
+          ${job.location?`<span class="js-location">${esc(job.location)}</span>`:''}
+          ${sal?`<span class="js-sep">·</span><span class="js-salary">${esc(sal)}</span>`:''}
+        </div>
+      </div>
+      <div class="js-job-right">
+        ${job.site?`<span class="js-badge ${srcCls(job.site)}">${esc(job.site)}</span>`:''}
+        ${date?`<span class="js-date">${date}</span>`:''}
+        ${url?`<a class="js-view-link" href="${esc(url)}" target="_blank" rel="noopener">View job ↗</a>`:''}
+      </div>
+    </div>`;
+  }
+
+  function renderPage(p) {
+    page = p;
+    const start=p*PER, end=Math.min(start+PER,jobs.length), total=jobs.length, pages=Math.ceil(total/PER);
+    document.getElementById('js-range').textContent = `${start+1}–${end} of ${total}`;
+    document.getElementById('js-list').innerHTML = jobs.slice(start,end).map(card).join('');
+    document.getElementById('js-pinfo').textContent = `Page ${p+1} of ${pages}`;
+    const pb = document.getElementById('js-pbtns');
+    pb.innerHTML = '';
+    function btn(label, dis, fn, active) {
+      const b = document.createElement('button');
+      b.className = 'js-pg'+(active?' active':'');
+      b.textContent = label; b.disabled = dis;
+      if (!dis) b.onclick = fn;
+      pb.appendChild(b);
+    }
+    btn('← Prev', p===0, ()=>renderPage(p-1));
+    const lo=Math.max(0,p-2), hi=Math.min(pages-1,p+2);
+    for (let i=lo;i<=hi;i++) btn(i+1, false, ()=>renderPage(i), i===p);
+    btn('Next →', p>=pages-1, ()=>renderPage(p+1));
+    document.getElementById('js-pages').classList.toggle('is-hidden', pages<=1);
+  }
+
+  function showResults(data) {
+    jobs = data.jobs || [];
+    const count = jobs.length;
+    const genAt = data.generated_at ? new Date(data.generated_at).toLocaleTimeString() : '—';
+    document.getElementById('js-pill-count').textContent = count;
+    document.getElementById('js-pill-gen').textContent   = genAt;
+    document.getElementById('js-pill-sites').textContent = (data.sites||[]).join(', ');
+    document.getElementById('js-strip').classList.remove('is-hidden');
+    const noteEl = document.getElementById('js-note');
+    if (data.filter_note) { noteEl.textContent='⚠ '+data.filter_note; noteEl.classList.remove('is-hidden'); }
+    else noteEl.classList.add('is-hidden');
+    if (data.download_url) { const dl=document.getElementById('js-dl'); dl.href=data.download_url; dl.classList.remove('is-hidden'); }
+    document.getElementById('js-rtitle').textContent = count===0?'No jobs found':`${count} job${count!==1?'s':''} found`;
+    document.getElementById('js-rsub').textContent   = count===0?'Try broadening your search.':`Scraped at ${genAt}`;
+    if (count===0) {
+      document.getElementById('js-empty').style.display='block';
+      document.getElementById('js-list-wrap').classList.add('is-hidden');
+    } else {
+      document.getElementById('js-empty').style.display='none';
+      document.getElementById('js-list-wrap').classList.remove('is-hidden');
+      renderPage(0);
+    }
+  }
+
+  function applyQueryParams() {
+    const params = new URLSearchParams(window.location.search);
+    const term = params.get('search_term');
+    const location = params.get('location');
+    const resultsWanted = params.get('results_wanted');
+    const hoursOld = params.get('hours_old');
+
+    if (term) document.getElementById('js-term').value = term;
+    if (location) document.getElementById('js-loc').value = location;
+    if (resultsWanted) document.getElementById('js-rcount').value = resultsWanted;
+    if (hoursOld) document.getElementById('js-hours').value = hoursOld;
+  }
+
+  document.getElementById('js-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn=document.getElementById('js-btn'), status=document.getElementById('js-status');
+    btn.disabled=true; btn.classList.add('loading');
+    status.textContent='Scraping in progress…'; status.className='js-status running';
+    ['js-strip','js-note','js-list-wrap','js-pages'].forEach(id=>document.getElementById(id).classList.add('is-hidden'));
+    document.getElementById('js-dl').classList.add('is-hidden');
+    document.getElementById('js-empty').style.display='block';
+    document.getElementById('js-empty').innerHTML=`<div class="js-empty-ring"><svg viewBox="0 0 24 24" stroke="var(--t3)" fill="none" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><p>Scraping jobs, please wait…</p>`;
+    document.getElementById('js-rtitle').textContent='Searching…';
+    document.getElementById('js-rsub').textContent='This may take up to 30 seconds.';
+    try {
+      const res = await fetch('/api/jobs',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          search_term:    document.getElementById('js-term').value.trim(),
+          location:       document.getElementById('js-loc').value.trim(),
+          results_wanted: parseInt(document.getElementById('js-rcount').value,10),
+          hours_old:      parseInt(document.getElementById('js-hours').value,10),
+        }),
+      });
+      const data=await res.json();
+      if (!res.ok) throw new Error(data.detail||'Server error');
+      showResults(data);
+      status.textContent='Done.'; status.className='js-status done';
+    } catch(err) {
+      status.textContent='Error: '+err.message; status.className='js-status error';
+      document.getElementById('js-rtitle').textContent='Search failed';
+      document.getElementById('js-rsub').textContent=err.message;
+    } finally { btn.disabled=false; btn.classList.remove('loading'); }
+  });
+
+  applyQueryParams();
+  if (new URLSearchParams(window.location.search).get('autorun') === '1') {
+    window.setTimeout(() => document.getElementById('js-form').requestSubmit(), 120);
+  }
+}());
+</script>
+</body>
+</html>
